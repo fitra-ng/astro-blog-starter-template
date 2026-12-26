@@ -1,0 +1,112 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const checks = [
+	{ name: "File sensitif di repository", pts: "20 / 20", status: "PASS", detail: "Tidak ada .env, private key, atau dump database di repo publik." },
+	{ name: "File .gitignore", pts: "10 / 10", status: "PASS", detail: ".gitignore aktif di root repository untuk mengabaikan .env dan node_modules/." },
+	{ name: "Kerentanan dependensi (OSV.dev)", pts: "15 / 15", status: "PASS", detail: "Astro 7 statis murni, package-lock.json ringkas (±135 KB), 0 CVE." },
+	{ name: "Content-Security-Policy", pts: "10 / 10", status: "PASS", detail: "Strict script-src 'self', object-src 'none', base-uri 'none', frame-ancestors 'none'." },
+	{ name: "X-Content-Type-Options", pts: "7 / 7", status: "PASS", detail: "nosniff aktif untuk mencegah MIME sniffing." },
+	{ name: "Proteksi Clickjacking", pts: "7 / 7", status: "PASS", detail: "X-Frame-Options: DENY dan CSP frame-ancestors 'none'." },
+	{ name: "Referrer-Policy", pts: "6 / 6", status: "PASS", detail: "strict-origin-when-cross-origin aktif." },
+	{ name: "Permissions-Policy", pts: "5 / 5", status: "PASS", detail: "camera=(), microphone=(), geolocation=() dinonaktifkan." },
+	{ name: "Sembunyikan X-Powered-By", pts: "5 / 5", status: "PASS", detail: "Server statis serve tidak membocorkan header X-Powered-By." },
+	{ name: "Proteksi /.env publik", pts: "10 / 10", status: "PASS", detail: "Mengembalikan 404; hanya hasil build dist/ yang disajikan." },
+	{ name: "Proteksi /.git/config publik", pts: "5 / 5", status: "PASS", detail: "Mengembalikan 404; folder .git tidak ikut dipublikasikan." },
+];
+
+const serveConfig = `{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "headers": [
+    {
+      "source": "**",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
+        },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups" },
+        { "key": "Cross-Origin-Resource-Policy", "value": "same-origin" }
+      ]
+    }
+  ]
+}`;
+---
+
+<BaseLayout
+	title="Audit Keamanan & Standar A+"
+	description="Transparansi penuh penerapan 11 pemeriksaan keamanan (100/100 Grade A+) pada SecLab UNIKU (fitra-apps.uniku.ac.id)."
+>
+	<div class="flex-between mb-6">
+		<div>
+			<span class="badge badge-green">Transparansi Audit · RFC 9116</span>
+			<h1 class="hero-title mt-3" style="font-size: clamp(1.9rem, 3.8vw, 2.7rem);">Standar Keamanan Grade A+</h1>
+			<p class="section-sub">
+				Rincian 11 kontrol keamanan pasif yang diterapkan langsung pada <code>fitra-apps.uniku.ac.id</code>
+				agar menjadi acuan konkret bagi seluruh mahasiswa di <code>apps.uniku.ac.id</code>.
+			</p>
+		</div>
+		<div class="score-summary" style="min-inline-size: 14rem;">
+			<div>
+				<div class="text-xs muted">Target Audit</div>
+				<div class="hero-metric-val" style="font-size: 1.8rem;">100/100</div>
+			</div>
+			<div class="score-grade">A+</div>
+		</div>
+	</div>
+
+	<section class="section-block">
+		<div class="table-wrap">
+			<table>
+				<thead>
+					<tr>
+						<th>Pemeriksaan</th>
+						<th>Bobot</th>
+						<th>Status</th>
+						<th>Implementasi di SecLab UNIKU</th>
+					</tr>
+				</thead>
+				<tbody>
+					{checks.map((c) => (
+						<tr>
+							<td><strong>{c.name}</strong></td>
+							<td class="mono">{c.pts}</td>
+							<td><span class="badge badge-green">{c.status}</span></td>
+							<td class="muted">{c.detail}</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<section class="grid-2 section-block" style="align-items: start; gap: 1.5rem;">
+		<div class="apple-card card-pad">
+			<h2 style="font-size: 1.2rem; font-weight: 600;" class="mb-2">Kenapa <code>script-src 'self'</code> Penting?</h2>
+			<p class="text-sm muted">
+				Sebagian besar serangan XSS menyuntikkan tag <code>&lt;script&gt;</code> inline atau handler seperti
+				<code>onclick="..."</code>. Dengan menghilangkan seluruh <code>is:inline</code> script di Astro dan
+				memuat semua JavaScript sebagai modul ES yang dibundel di bawah <code>/_astro/</code>, browser menolak
+				otomatis script asing apa pun yang mencoba masuk ke DOM.
+			</p>
+			<p class="text-sm muted" style="margin-bottom: 0;">
+				Selain itu, seluruh skrip klien di <a href="/tools" style="color: var(--blue); text-decoration: underline;">Security Workbench</a>
+				tidak memakai <code>innerHTML</code>, <code>outerHTML</code>, maupun <code>eval()</code>.
+			</p>
+			<div class="hero-actions mt-4">
+				<a href="/.well-known/security.txt" class="apple-btn-secondary btn-sm mono">/.well-known/security.txt</a>
+				<a href="/tools#headers" class="apple-btn-primary btn-sm">Generate untuk App Anda</a>
+			</div>
+		</div>
+
+		<div class="apple-card card-pad">
+			<h2 style="font-size: 1.2rem; font-weight: 600;" class="mb-2">Konfigurasi <code>public/serve.json</code></h2>
+			<pre class="code-box">{serveConfig}</pre>
+		</div>
+	</section>
+</BaseLayout>

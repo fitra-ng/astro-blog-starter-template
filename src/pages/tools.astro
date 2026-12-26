@@ -1,0 +1,259 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const scorecardItems = [
+	{ id: "sc-repo", label: "Tidak ada file sensitif (.env, .key, .sql) di repo", pts: 20, critical: true },
+	{ id: "sc-gitignore", label: "File .gitignore tersedia di root repository", pts: 10 },
+	{ id: "sc-cve", label: "0 CVE pada dependensi (OSV.dev)", pts: 15 },
+	{ id: "sc-csp", label: "Header Content-Security-Policy aktif", pts: 10 },
+	{ id: "sc-nosniff", label: "Header X-Content-Type-Options: nosniff aktif", pts: 7 },
+	{ id: "sc-frame", label: "Proteksi clickjacking (X-Frame-Options / frame-ancestors)", pts: 7 },
+	{ id: "sc-referrer", label: "Header Referrer-Policy aktif", pts: 6 },
+	{ id: "sc-perm", label: "Header Permissions-Policy aktif", pts: 5 },
+	{ id: "sc-powered", label: "Header X-Powered-By disembunyikan", pts: 5 },
+	{ id: "sc-env", label: "Endpoint /.env tidak dapat diakses publik", pts: 10, critical: true },
+	{ id: "sc-git", label: "Endpoint /.git/config tidak dapat diakses publik", pts: 5, critical: true },
+];
+---
+
+<BaseLayout
+	title="Security Workbench"
+	description="Workbench interaktif cyber security: generator header HTTP & CSP, simulator scorecard Portal Apps UNIKU, generator secret CSPRNG, inspektor JWT, dan kalkulator HMAC-SHA256."
+>
+	<div class="mb-6">
+		<span class="badge badge-blue">100% Lokal di Browser · Web Crypto API</span>
+		<h1 class="hero-title mt-3" style="font-size: clamp(1.9rem, 3.8vw, 2.7rem);">Security Workbench</h1>
+		<p class="section-sub">
+			Empat alat praktikum yang langsung dipakai mahasiswa dan tim pengembang UNIKU. Semua pemrosesan berjalan
+			sepenuhnya di browser Anda — tidak ada token, sandi, atau payload yang dikirim ke server mana pun.
+		</p>
+	</div>
+
+	<div class="workbench-nav" role="navigation" aria-label="Pintasan alat workbench">
+		<a href="#headers" class="workbench-pill">1. Header &amp; CSP</a>
+		<a href="#scorecard" class="workbench-pill">2. Simulator Scorecard</a>
+		<a href="#secrets" class="workbench-pill">3. Sandi &amp; Secret</a>
+		<a href="#crypto" class="workbench-pill">4. JWT &amp; HMAC-SHA256</a>
+	</div>
+
+	<p id="workbench-status" class="sr-only" aria-live="polite"></p>
+
+	<!-- 1. Security Headers & CSP Generator -->
+	<section id="headers" class="apple-card card-pad tool-section">
+		<div class="flex-between mb-4">
+			<div>
+				<span class="badge badge-green">Grade A+ Ready</span>
+				<h2 class="section-title mt-2">1. Generator Security Headers &amp; CSP</h2>
+				<p class="section-sub">Pilih stack aplikasi Anda lalu salin konfigurasi siap pakai agar lolos audit header HTTP Portal Apps UNIKU.</p>
+			</div>
+			<button type="button" id="hdr-copy" class="apple-btn-primary btn-sm">Salin Konfigurasi</button>
+		</div>
+
+		<div class="grid-2" style="align-items: start; gap: 1.5rem;">
+			<div class="stack-md">
+				<div>
+					<label for="hdr-stack" class="form-label">Stack aplikasi</label>
+					<select id="hdr-stack" class="apple-select">
+						<option value="static">Static / Astro / Vite (public/serve.json)</option>
+						<option value="laravel">Laravel Middleware (PHP)</option>
+						<option value="node">Node.js / Express Middleware</option>
+						<option value="python">Python / FastAPI Middleware</option>
+					</select>
+				</div>
+				<div>
+					<label for="hdr-frame" class="form-label">Kebijakan Clickjacking (X-Frame-Options)</label>
+					<select id="hdr-frame" class="apple-select">
+						<option value="DENY">DENY — Larang semua iframe (disarankan)</option>
+						<option value="SAMEORIGIN">SAMEORIGIN — Izinkan iframe sesama domain</option>
+					</select>
+				</div>
+				<div class="toggle-list">
+					<label class="check-row">
+						<input id="hdr-strict-csp" type="checkbox" checked />
+						<span>
+							<strong>Strict CSP (<code>script-src 'self'</code>)</strong>
+							<span class="check-meta">Memblokir script inline dan mencegah XSS tanpa bergantung pada unsafe-inline.</span>
+						</span>
+					</label>
+					<label class="check-row">
+						<input id="hdr-permissions" type="checkbox" checked />
+						<span>
+							<strong>Permissions-Policy</strong>
+							<span class="check-meta">Menonaktifkan kamera, mikrofon, dan geolokasi bila tidak dipakai.</span>
+						</span>
+					</label>
+					<label class="check-row">
+						<input id="hdr-coop-corp" type="checkbox" checked />
+						<span>
+							<strong>COOP &amp; CORP</strong>
+							<span class="check-meta">Isolasi lintas origin ringan yang tetap kompatibel dengan flow OAuth/SSO.</span>
+						</span>
+					</label>
+				</div>
+			</div>
+
+			<div>
+				<span class="form-label">Pratinjau konfigurasi</span>
+				<pre id="hdr-output" class="code-box" tabindex="0"></pre>
+			</div>
+		</div>
+	</section>
+
+	<!-- 2. Simulator Security Scorecard -->
+	<section id="scorecard" class="apple-card card-pad tool-section">
+		<div class="mb-4">
+			<span class="badge badge-blue">Sesuai SecurityAuditService.php</span>
+			<h2 class="section-title mt-2">2. Simulator Security Scorecard</h2>
+			<p class="section-sub">
+				Simulasikan 11 pemeriksaan berbobot yang dijalankan otomatis oleh <code>apps.uniku.ac.id</code> untuk mengetahui estimasi Grade A+ hingga F sebelum Anda submit aplikasi.
+			</p>
+		</div>
+
+		<div class="grid-2" style="align-items: start; gap: 1.5rem;">
+			<div class="toggle-list">
+				{scorecardItems.map((item) => (
+					<label class="check-row">
+						<input id={item.id} type="checkbox" checked />
+						<span>
+							<strong>{item.label}</strong>
+							<span class="check-meta">
+								{item.pts} poin{item.critical ? " · Kritis (gagal = skor maksimal 55)" : ""}
+							</span>
+						</span>
+					</label>
+				))}
+			</div>
+
+			<div class="stack-md">
+				<div class="score-summary">
+					<div>
+						<div class="text-xs muted">Estimasi Skor Keamanan</div>
+						<div id="sc-score" class="hero-metric-val" style="font-size: 2rem;">100/100</div>
+						<div class="progress-track" style="inline-size: 13rem; max-inline-size: 100%;">
+							<div id="sc-bar" class="progress-fill" style="inline-size: 100%; background-color: #10b981;"></div>
+						</div>
+					</div>
+					<div id="sc-grade" class="score-grade">A+</div>
+				</div>
+
+				<p id="sc-cap-note" class="alert-item danger" hidden style="margin: 0;">
+					Batas kritis aktif: kebocoran file sensitif, <code>/.env</code>, atau <code>/.git/config</code> membatasi skor maksimum ke <strong>55/100</strong>.
+				</p>
+
+				<div>
+					<h3 style="font-size: 0.95rem; font-weight: 600;">Rekomendasi Perbaikan</h3>
+					<ul id="sc-tips" class="alert-list"></ul>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- 3. Password Strength & CSPRNG Secret Generator -->
+	<section id="secrets" class="apple-card card-pad tool-section">
+		<div class="flex-between mb-4">
+			<div>
+				<span class="badge badge-green">CSPRNG · crypto.getRandomValues</span>
+				<h2 class="section-title mt-2">3. Analisis Sandi &amp; Generator Secret</h2>
+				<p class="section-sub">Buat secret kriptografis untuk webhook GitHub atau Laravel <code>APP_KEY</code>, dan uji kekuatan sandi secara offline.</p>
+			</div>
+			<button type="button" id="sec-regen" class="apple-btn-secondary btn-sm">Acak Ulang Secret</button>
+		</div>
+
+		<div class="grid-2" style="align-items: start; gap: 1.5rem;">
+			<div class="stack-sm">
+				<div>
+					<span class="form-label">GitHub Webhook Secret (256-bit hex)</span>
+					<div class="secret-row">
+						<code id="sec-webhook" class="secret-val">—</code>
+						<button type="button" class="apple-btn-secondary btn-sm" data-copy-target="sec-webhook" data-copy-label="Webhook secret">Salin</button>
+					</div>
+				</div>
+				<div>
+					<span class="form-label">Format Laravel <code>APP_KEY</code></span>
+					<div class="secret-row">
+						<code id="sec-appkey" class="secret-val">—</code>
+						<button type="button" class="apple-btn-secondary btn-sm" data-copy-target="sec-appkey" data-copy-label="APP_KEY">Salin</button>
+					</div>
+				</div>
+				<div>
+					<span class="form-label">Passphrase 4 Kata + Angka</span>
+					<div class="secret-row">
+						<code id="sec-phrase" class="secret-val">—</code>
+						<button type="button" class="apple-btn-secondary btn-sm" data-copy-target="sec-phrase" data-copy-label="Passphrase">Salin</button>
+					</div>
+				</div>
+			</div>
+
+			<div>
+				<label for="pw-input" class="form-label">Uji Kekuatan Sandi</label>
+				<input
+					id="pw-input"
+					type="password"
+					autocomplete="off"
+					placeholder="Ketik sandi uji di sini..."
+					class="apple-input"
+				/>
+				<div class="progress-track">
+					<div id="pw-bar" class="progress-fill" style="inline-size: 0%;"></div>
+				</div>
+				<p id="pw-summary" class="text-xs muted mt-2" style="margin-bottom: 0;"></p>
+				<ul id="pw-tips" class="alert-list"></ul>
+			</div>
+		</div>
+	</section>
+
+	<!-- 4. JWT Inspector & SHA-256 / HMAC-SHA256 -->
+	<section id="crypto" class="apple-card card-pad tool-section">
+		<div class="mb-4">
+			<span class="badge badge-blue">crypto.subtle · X-Hub-Signature-256</span>
+			<h2 class="section-title mt-2">4. Inspektor JWT &amp; Kalkulator HMAC-SHA256</h2>
+			<p class="section-sub">Periksa klaim header/payload JWT tanpa mengirim token ke pihak ketiga, dan hitung tanda tangan webhook GitHub persis seperti yang diverifikasi oleh Portal Apps UNIKU.</p>
+		</div>
+
+		<div class="grid-2" style="align-items: start; gap: 1.5rem;">
+			<div class="stack-sm">
+				<div class="flex-between">
+					<label for="jwt-input" class="form-label" style="margin: 0;">Token JWT (Header.Payload.Signature)</label>
+					<button type="button" id="jwt-sample" class="apple-btn-secondary btn-sm">Muat Contoh JWT</button>
+				</div>
+				<textarea id="jwt-input" rows="3" class="apple-textarea" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."></textarea>
+				<div>
+					<span class="form-label">Header</span>
+					<pre id="jwt-header" class="code-box-light">—</pre>
+				</div>
+				<div>
+					<span class="form-label">Payload</span>
+					<pre id="jwt-payload" class="code-box-light">—</pre>
+				</div>
+				<ul id="jwt-warnings" class="alert-list"></ul>
+			</div>
+
+			<div class="stack-sm">
+				<div>
+					<label for="hmac-payload" class="form-label">Payload Webhook / Teks</label>
+					<textarea id="hmac-payload" rows="3" class="apple-textarea">{`{"ref":"refs/heads/main","repository":{"full_name":"fitra-ng/seclab-uniku"}}`}</textarea>
+				</div>
+				<div>
+					<label for="hmac-secret" class="form-label">Webhook Secret Key</label>
+					<input id="hmac-secret" type="text" class="apple-input mono" value="demo-secret-uniku" autocomplete="off" />
+				</div>
+				<div>
+					<span class="form-label">SHA-256 Digest</span>
+					<div class="secret-row">
+						<code id="sha256-out" class="secret-val">—</code>
+						<button type="button" class="apple-btn-secondary btn-sm" data-copy-target="sha256-out" data-copy-label="SHA-256">Salin</button>
+					</div>
+				</div>
+				<div>
+					<span class="form-label">Header <code>X-Hub-Signature-256</code> (HMAC-SHA256)</span>
+					<div class="secret-row">
+						<code id="hmac-out" class="secret-val">—</code>
+						<button type="button" class="apple-btn-secondary btn-sm" data-copy-target="hmac-out" data-copy-label="HMAC-SHA256">Salin</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<script src="../scripts/workbench.ts"></script>
+</BaseLayout>

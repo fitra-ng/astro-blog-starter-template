@@ -1,50 +1,248 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import { getCollection } from "astro:content";
+import FormattedDate from "../components/FormattedDate.astro";
+import { PORTAL_URL, SITE_DESCRIPTION, SITE_TITLE } from "../consts";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const posts = (await getCollection("blog"))
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 3);
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to build
-				a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your
-				<code>astro.config.mjs</code> file. You can customize your setup with
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like Tailwind,
-				React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>Edit this page in <code>src/pages/index.astro</code></li>
-				<li>Edit the site header items in <code>src/components/Header.astro</code></li>
-				<li>Add your name to the footer in <code>src/components/Footer.astro</code></li>
-				<li>Check out the included blog posts in <code>src/content/blog/</code></li>
-				<li>Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code></li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to <a href="https://docs.astro.build/"
-					>read the docs
-				</a> or <a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out <a
-					href="https://github.com/Charca/astro-blog-template"
-					>astro-blog-template
-				</a> by <a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
-		</main>
-		<Footer />
-	</body>
-</html>
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
+	<!-- Hero Section -->
+	<section class="hero-section apple-hero-wash">
+		<div class="hero-grid">
+			<div>
+				<span class="badge badge-green">
+					<span class="badge-dot" aria-hidden="true"></span>
+					<span>Aplikasi Teladan · Security Grade A+ (100/100)</span>
+				</span>
+				<h1 class="hero-title">Toolkit &amp; Standar Keamanan Web Universitas Kuningan.</h1>
+				<p class="hero-lead">
+					SecLab UNIKU adalah aplikasi referensi resmi di ekosistem <code>apps.uniku.ac.id</code>.
+					Dirancang untuk praktikum cyber security, audit header HTTP, dan demonstrasi arsitektur web
+					modern yang bersih, cepat, serta tanpa celah XSS.
+				</p>
+				<div class="hero-actions">
+					<a href="/tools" class="apple-btn-primary">Buka Workbench →</a>
+					<a href="/blog" class="apple-btn-secondary">Pelajari Modul</a>
+				</div>
+				<div class="hero-metrics">
+					<div>
+						<div class="hero-metric-val">100/100</div>
+						<div class="hero-metric-lbl">Skor Audit A+</div>
+					</div>
+					<div>
+						<div class="hero-metric-val">0 CVE</div>
+						<div class="hero-metric-lbl">Terverifikasi OSV.dev</div>
+					</div>
+					<div>
+						<div class="hero-metric-val">0 Inline JS</div>
+						<div class="hero-metric-lbl">Strict script-src 'self'</div>
+					</div>
+					<div>
+						<div class="hero-metric-val">4 Alat</div>
+						<div class="hero-metric-lbl">100% Lokal di Browser</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Showcase Graphic (macOS Safari Window + Floating Frosted Widgets) -->
+			<div class="showcase-wrap" aria-label="Pratinjau telemetri keamanan fitra-apps.uniku.ac.id">
+				<div class="showcase-window">
+					<div class="showcase-bar">
+						<div class="window-dots" aria-hidden="true">
+							<span class="window-dot" style="background: #ff5f57;"></span>
+							<span class="window-dot" style="background: #febc2e;"></span>
+							<span class="window-dot" style="background: #28c840;"></span>
+						</div>
+						<div class="showcase-url">🔒 fitra-apps.uniku.ac.id/keamanan</div>
+					</div>
+					<div class="showcase-body">
+						<div class="flex-between mb-3">
+							<div>
+								<div class="text-xs muted">Security Scorecard · Portal Apps UNIKU</div>
+								<div style="font-size: 1.05rem; font-weight: 600;">Audit Pasif Berjalan</div>
+							</div>
+							<span class="badge badge-green">Grade A+</span>
+						</div>
+
+						<svg viewBox="0 0 360 118" width="100%" role="img" aria-label="Grafik kepatuhan keamanan 100 persen" style="display: block; margin-block-end: 0.9rem;">
+							<defs>
+								<linearGradient id="seclab-area" x1="0" y1="0" x2="0" y2="1">
+									<stop offset="0%" stop-color="#0071e3" stop-opacity="0.22" />
+									<stop offset="100%" stop-color="#0071e3" stop-opacity="0.01" />
+								</linearGradient>
+							</defs>
+							<rect x="0" y="0" width="360" height="118" rx="14" fill="#f5f5f7" />
+							<g stroke="#000000" stroke-opacity="0.05" stroke-width="1">
+								<line x1="16" y1="30" x2="344" y2="30" />
+								<line x1="16" y1="60" x2="344" y2="60" />
+								<line x1="16" y1="90" x2="344" y2="90" />
+							</g>
+							<path d="M20 88 C60 80, 95 66, 130 62 C165 58, 200 42, 238 35 C276 28, 305 22, 340 20 L340 100 L20 100 Z" fill="url(#seclab-area)" />
+							<path d="M20 88 C60 80, 95 66, 130 62 C165 58, 200 42, 238 35 C276 28, 305 22, 340 20" fill="none" stroke="#0071e3" stroke-width="2.5" stroke-linecap="round" />
+							<circle cx="340" cy="20" r="5" fill="#10b981" stroke="#ffffff" stroke-width="2" />
+							<text x="20" y="22" font-size="10" fill="#6e6e73" font-family="ui-monospace, monospace">CSP · nosniff · DENY · COOP</text>
+							<text x="275" y="109" font-size="10" font-weight="600" fill="#047857" font-family="ui-monospace, monospace">100 / 100</text>
+						</svg>
+
+						<div class="stack-sm" style="gap: 0.45rem; font-size: 0.78rem;">
+							<div class="flex-between" style="padding: 0.45rem 0.65rem; border-radius: 0.65rem; background: #fbfbfd; border: 1px solid rgb(0 0 0 / 0.05);">
+								<span class="mono">Content-Security-Policy</span>
+								<span style="color: #047857; font-weight: 600;">PASS</span>
+							</div>
+							<div class="flex-between" style="padding: 0.45rem 0.65rem; border-radius: 0.65rem; background: #fbfbfd; border: 1px solid rgb(0 0 0 / 0.05);">
+								<span class="mono">OSV.dev Dependency Scan</span>
+								<span style="color: #047857; font-weight: 600;">0 CVE</span>
+							</div>
+							<div class="flex-between" style="padding: 0.45rem 0.65rem; border-radius: 0.65rem; background: #fbfbfd; border: 1px solid rgb(0 0 0 / 0.05);">
+								<span class="mono">/.env &amp; /.git/config</span>
+								<span style="color: #047857; font-weight: 600;">404 BLOCKED</span>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="float-row">
+					<div class="apple-glass float-widget">
+						<span class="badge-dot" aria-hidden="true"></span>
+						<span><strong>Web Crypto API</strong> · 100% Lokal</span>
+					</div>
+					<div class="apple-glass float-widget">
+						<span><strong>RFC 9116</strong> · security.txt aktif</span>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Quick Launch Workbench -->
+	<section class="section-block">
+		<div class="section-head">
+			<div>
+				<h2 class="section-title">Workbench Interaktif</h2>
+				<p class="section-sub">Pilih alat yang Anda butuhkan. Semua kalkulasi kriptografi berjalan lokal tanpa menyimpan data Anda.</p>
+			</div>
+			<a href="/tools" class="text-sm" style="color: var(--blue); font-weight: 500;">Lihat semua alat →</a>
+		</div>
+
+		<div class="grid-4">
+			<a href="/tools#headers" class="apple-card card-pad card-hover">
+				<span class="icon-box" aria-hidden="true">
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z" />
+						<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
+					</svg>
+				</span>
+				<h3 style="font-size: 1rem; font-weight: 600;" class="mb-1">Header &amp; CSP</h3>
+				<p class="text-sm muted" style="margin: 0;">Generate konfigurasi siap salin untuk Astro/Static, Laravel, Node.js, dan FastAPI.</p>
+			</a>
+
+			<a href="/tools#scorecard" class="apple-card card-pad card-hover">
+				<span class="icon-box icon-box-green" aria-hidden="true">
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M4 19h16M7 16V9m5 7V5m5 11v-4" />
+					</svg>
+				</span>
+				<h3 style="font-size: 1rem; font-weight: 600;" class="mb-1">Simulator Scorecard</h3>
+				<p class="text-sm muted" style="margin: 0;">Hitung estimasi Grade A+–F berdasarkan 11 bobot audit resmi Portal Apps UNIKU.</p>
+			</a>
+
+			<a href="/tools#secrets" class="apple-card card-pad card-hover">
+				<span class="icon-box icon-box-violet" aria-hidden="true">
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+						<rect x="5" y="11" width="14" height="9" rx="2" />
+						<path stroke-linecap="round" d="M8 11V8a4 4 0 018 0v3" />
+					</svg>
+				</span>
+				<h3 style="font-size: 1rem; font-weight: 600;" class="mb-1">Sandi &amp; Secret</h3>
+				<p class="text-sm muted" style="margin: 0;">Uji entropi sandi dan buat secret CSPRNG untuk GitHub Webhook serta APP_KEY.</p>
+			</a>
+
+			<a href="/tools#crypto" class="apple-card card-pad card-hover">
+				<span class="icon-box icon-box-amber" aria-hidden="true">
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M15 7a4 4 0 11-7.5 1.9L3 13.4V17h3v-2h2v-2h2l1.4-1.4A4 4 0 0115 7z" />
+					</svg>
+				</span>
+				<h3 style="font-size: 1rem; font-weight: 600;" class="mb-1">JWT &amp; HMAC-SHA256</h3>
+				<p class="text-sm muted" style="margin: 0;">Dekode token JWT offline dan hitung tanda tangan <code>X-Hub-Signature-256</code>.</p>
+			</a>
+		</div>
+	</section>
+
+	<!-- 4 Pillars Bento -->
+	<section class="section-block">
+		<div class="section-head">
+			<div>
+				<h2 class="section-title">Empat Pilar Aplikasi Teladan</h2>
+				<p class="section-sub">Standar rekayasa yang diterapkan langsung pada kode sumber <code>fitra-apps.uniku.ac.id</code>.</p>
+			</div>
+			<a href="/keamanan" class="text-sm" style="color: var(--blue); font-weight: 500;">Lihat rincian audit →</a>
+		</div>
+
+		<div class="grid-2">
+			<div class="apple-card-soft card-pad">
+				<span class="badge badge-blue mb-2">01 · Arsitektur Aman</span>
+				<h3 style="font-size: 1.15rem; font-weight: 600;" class="mb-1">Strict CSP Tanpa Script Inline</h3>
+				<p class="text-sm muted" style="margin: 0;">Seluruh logika interaktif dibundel sebagai modul ES terpisah sehingga kebijakan <code>script-src 'self'</code> aktif penuh, dan manipulasi DOM bebas dari <code>innerHTML</code> maupun <code>eval()</code>.</p>
+			</div>
+			<div class="apple-card-soft card-pad">
+				<span class="badge badge-green mb-2">02 · Repo Bersih &amp; 0 CVE</span>
+				<h3 style="font-size: 1.15rem; font-weight: 600;" class="mb-1">Dependensi Ramping &amp; Terpantau</h3>
+				<p class="text-sm muted" style="margin: 0;">Menggunakan Astro 7 statis murni tanpa adapter berlebih, <code>package-lock.json</code> ringkas (±135 KB), serta terverifikasi bebas CVE di basis data OSV.dev.</p>
+			</div>
+			<div class="apple-card-soft card-pad">
+				<span class="badge mb-2">03 · Desain &amp; Aksesibilitas</span>
+				<h3 style="font-size: 1.15rem; font-weight: 600;" class="mb-1">Lembut, Responsif, &amp; Semantik</h3>
+				<p class="text-sm muted" style="margin: 0;">Estetika terang minimalis dengan navigasi responsif popover tunggal, kontras jelas, fokus keyboard terlihat, dan dukungan <code>forced-colors</code>.</p>
+			</div>
+			<div class="apple-card-soft card-pad">
+				<span class="badge badge-amber mb-2">04 · Siap Produksi</span>
+				<h3 style="font-size: 1.15rem; font-weight: 600;" class="mb-1">Auto-Deploy Terisolasi via Coolify</h3>
+				<p class="text-sm muted" style="margin: 0;">Dibangun otomatis melalui Railpack dan disajikan di balik Cloudflare Tunnel dengan kebijakan <code>public/serve.json</code> serta <code>security.txt</code> standar RFC 9116.</p>
+			</div>
+		</div>
+	</section>
+
+	<!-- Latest Guides -->
+	<section class="section-block" style="margin-block-end: 1rem;">
+		<div class="section-head">
+			<div>
+				<h2 class="section-title">Modul &amp; Panduan Terbaru</h2>
+				<p class="section-sub">Bacaan ringkas berbasis praktik nyata di lingkungan Universitas Kuningan.</p>
+			</div>
+			<a href="/blog" class="text-sm" style="color: var(--blue); font-weight: 500;">Semua modul →</a>
+		</div>
+
+		<div class="grid-3">
+			{posts.map((post) => (
+				<a href={`/blog/${post.id}/`} class="apple-card card-pad card-hover" style="display: flex; flex-direction: column;">
+					<div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block-end: 0.75rem;">
+						{post.data.category && <span class="badge badge-blue">{post.data.category}</span>}
+						{post.data.readTime && <span class="badge">{post.data.readTime}</span>}
+					</div>
+					<h3 style="font-size: 1.05rem; font-weight: 600;" class="mb-2">{post.data.title}</h3>
+					<p class="text-sm muted" style="margin: 0 0 1rem; flex: 1;">{post.data.description}</p>
+					<div class="text-xs muted">
+						<FormattedDate date={post.data.pubDate} />
+					</div>
+				</a>
+			))}
+		</div>
+	</section>
+
+	<!-- CTA Banner -->
+	<section class="apple-card card-pad" style="margin-block-start: 2.5rem; text-align: center; padding-block: 2.5rem;">
+		<h2 class="section-title">Siap Mendaftarkan Aplikasi Anda?</h2>
+		<p class="section-sub" style="margin-inline: auto;">
+			Terapkan konfigurasi dari SecLab UNIKU di repository Anda, lalu ajukan subdomain <code>&lt;nama&gt;-apps.uniku.ac.id</code> lewat Portal Apps.
+		</p>
+		<div class="hero-actions" style="justify-content: center; margin-block-start: 1.5rem;">
+			<a href={PORTAL_URL} target="_blank" rel="noopener noreferrer" class="apple-btn-primary">Buka apps.uniku.ac.id ↗</a>
+			<a href="/tools#scorecard" class="apple-btn-secondary">Cek Skor di Simulator</a>
+		</div>
+	</section>
+</BaseLayout>
